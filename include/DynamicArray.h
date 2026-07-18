@@ -1,0 +1,29 @@
+#pragma once
+
+class DynamicArray
+{
+private:
+    int* data_;
+    int size_;
+    int capacity_;
+
+public:
+    DynamicArray();
+    DynamicArray(const DynamicArray& other);
+    DynamicArray(DynamicArray&& other);
+
+    ~DynamicArray();
+
+    void push_back(int value);
+    void push_front(int value);
+    void pop_front();
+    void insert(int index, int value);
+
+    int size() const;
+
+    int& operator[](int i);
+    const int& operator[](int i) const;
+
+    DynamicArray& operator=(const DynamicArray& other);
+    DynamicArray& operator=(DynamicArray&& other);
+};
