@@ -74,6 +74,7 @@ void DynamicArray::push_front(int value)
 
         data_[0] = value;
     }
+
     size_++;
 }
 
@@ -137,6 +138,29 @@ void DynamicArray::insert(int index, int value)
     }
 
     size_++;
+}
+
+DynamicArray DynamicArray::map(int (*function)(const int&)) const
+{
+    DynamicArray mappedArray;
+
+    if (function == nullptr || size_ == 0)
+    {
+        return mappedArray;
+    }
+
+    int* new_data = new int[size_];
+
+    for (int i = 0; i < size_; i++)
+    {
+        new_data[i] = function(data_[i]);
+    }
+
+    mappedArray.capacity_ = size_;
+    mappedArray.size_ = size_;
+    mappedArray.data_ = new_data;
+
+    return mappedArray;
 }
 
 int DynamicArray::size() const { return size_; }

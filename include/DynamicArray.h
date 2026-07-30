@@ -18,7 +18,7 @@ public:
     void push_front(int value);
     void pop_front();
     void insert(int index, int value);
-
+    DynamicArray map(int (*function)(const int&)) const;
     int size() const;
 
     int& operator[](int i);
