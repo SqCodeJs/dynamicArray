@@ -20,6 +20,7 @@ public:
     void push_front(int value);
     void pop_front();
     void insert(int index, int value);
+    int indexOf(int element) const;
     int size() const;
 
     int& operator[](int i);
@@ -89,6 +90,20 @@ public:
         filteredArray.capacity_ = size_;
 
         return filteredArray;
+    }
+
+    template <typename Func>
+    int findIndex(Func function) const
+    {
+        for (int i = 0; i < size_; i++)
+        {
+            if (function(data_[i]))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     template <typename F, typename T>

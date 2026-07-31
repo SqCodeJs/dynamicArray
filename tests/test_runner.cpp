@@ -349,5 +349,124 @@ namespace tests
         DynamicArrayTest check_empty_move_source(empty_move_source);
         test_name = "Move constructor: moving an empty array leaves the source empty";
         check_empty_move_source.compare_arrays({}, test_name);
+
+        // === findIndex (predicate) ===
+
+        DynamicArray find_source;
+        test_utils::fill_array(find_source, {10, 20, 30, 40, 50});
+
+        // pass: found via no-capture predicate
+        int idx_gt_25 = find_source.findIndex([](int x) { return x > 25; });
+        test_name = "findIndex: returns first index matching a no-capture predicate";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_gt_25 == 2 ? "  ✓ " : "  ✗ ") << idx_gt_25 << " == 2\n";
+        std::cout << test_name << ": " << (idx_gt_25 == 2 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // pass: capturing predicate
+        int target = 40;
+        int idx_target = find_source.findIndex([target](int x) { return x == target; });
+        test_name = "findIndex: returns first index matching a capturing predicate";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_target == 3 ? "  ✓ " : "  ✗ ") << idx_target << " == 3\n";
+        std::cout << test_name << ": " << (idx_target == 3 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: no match -> -1
+        int idx_none = find_source.findIndex([](int x) { return x > 999; });
+        test_name = "findIndex: returns -1 when no element matches";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_none == -1 ? "  ✓ " : "  ✗ ") << idx_none << " == -1\n";
+        std::cout << test_name << ": " << (idx_none == -1 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: empty array -> -1
+        DynamicArray empty_find;
+        int idx_empty = empty_find.findIndex([](int x) { return x == 0; });
+        test_name = "findIndex: on empty array returns -1";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_empty == -1 ? "  ✓ " : "  ✗ ") << idx_empty << " == -1\n";
+        std::cout << test_name << ": " << (idx_empty == -1 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: first element matches -> 0
+        int idx_first = find_source.findIndex([](int x) { return x == 10; });
+        test_name = "findIndex: returns 0 when the first element matches";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_first == 0 ? "  ✓ " : "  ✗ ") << idx_first << " == 0\n";
+        std::cout << test_name << ": " << (idx_first == 0 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: last element matches -> size - 1
+        int idx_last = find_source.findIndex([](int x) { return x == 50; });
+        test_name = "findIndex: returns last index when only the last element matches";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_last == 4 ? "  ✓ " : "  ✗ ") << idx_last << " == 4\n";
+        std::cout << test_name << ": " << (idx_last == 4 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // pass: findIndex stops at the FIRST match (not the last)
+        DynamicArray duplicates;
+        test_utils::fill_array(duplicates, {10, 20, 10, 20});
+        int idx_first_dup = duplicates.findIndex([](int x) { return x == 20; });
+        test_name = "findIndex: returns the FIRST match, not any later one";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_first_dup == 1 ? "  ✓ " : "  ✗ ") << idx_first_dup << " == 1\n";
+        std::cout << test_name << ": " << (idx_first_dup == 1 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // const-callability: findIndex must be usable on a const view
+        const DynamicArray& const_viewed_array = find_source;
+        int idx_const = const_viewed_array.findIndex([](int x) { return x == 30; });
+        test_name = "findIndex: callable through a const reference";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_const == 2 ? "  ✓ " : "  ✗ ") << idx_const << " == 2\n";
+        std::cout << test_name << ": " << (idx_const == 2 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // === indexOf (value) ===
+
+        int idx_of_30 = find_source.indexOf(30);
+        test_name = "indexOf: returns index of an existing value";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_of_30 == 2 ? "  ✓ " : "  ✗ ") << idx_of_30 << " == 2\n";
+        std::cout << test_name << ": " << (idx_of_30 == 2 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: missing value -> -1
+        int idx_of_missing = find_source.indexOf(999);
+        test_name = "indexOf: returns -1 for a missing value";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_of_missing == -1 ? "  ✓ " : "  ✗ ") << idx_of_missing << " == -1\n";
+        std::cout << test_name << ": " << (idx_of_missing == -1 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: empty array -> -1
+        int idx_of_empty = empty_find.indexOf(10);
+        test_name = "indexOf: on empty array returns -1";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_of_empty == -1 ? "  ✓ " : "  ✗ ") << idx_of_empty << " == -1\n";
+        std::cout << test_name << ": " << (idx_of_empty == -1 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: duplicates — indexOf returns the FIRST match
+        int idx_of_dup = duplicates.indexOf(20);
+        test_name = "indexOf: returns the FIRST match when duplicates exist";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (idx_of_dup == 1 ? "  ✓ " : "  ✗ ") << idx_of_dup << " == 1\n";
+        std::cout << test_name << ": " << (idx_of_dup == 1 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
     }
 }

@@ -132,6 +132,19 @@ void DynamicArray::insert(int index, int value)
     size_++;
 }
 
+int DynamicArray::indexOf(int element) const
+{
+    for (int i = 0; i < size_; i++)
+    {
+        if (data_[i] == element)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
 int DynamicArray::size() const { return size_; }
 
 int& DynamicArray::operator[](int i) { return data_[i]; }
