@@ -15,6 +15,7 @@ public:
     ~DynamicArray();
 
     void push_back(int value);
+    void pop_back();
     void push_front(int value);
     void pop_front();
     void insert(int index, int value);

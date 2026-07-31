@@ -29,5 +29,9 @@ int main()
     test_name = "Map (double_element)";
     check_array_mapped.compare_arrays({4, 8, 20, 10, 68, 4, 192, 0}, test_name);
 
+    test_name = "Pop back";
+    test_mapped.pop_back();
+    check_array_mapped.compare_arrays({4, 8, 20, 10, 68, 4, 192}, test_name);
+
     return 0;
 }

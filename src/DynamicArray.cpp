@@ -48,6 +48,16 @@ void DynamicArray::push_back(int value)
     size_++;
 }
 
+void DynamicArray::pop_back()
+{
+    if (size_ == 0)
+    {
+        return;
+    }
+
+    size_--;
+}
+
 void DynamicArray::push_front(int value)
 {
     if (size_ == capacity_)
