@@ -1,4 +1,3 @@
 main
-tests
 *.o
 build/

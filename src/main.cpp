@@ -1,17 +1,10 @@
 #include "DynamicArray.h"
+#include "test_utils.h"
 #include <initializer_list>
 #include <iostream>
 #include <string>
 
 int double_element(const int& x) { return x * 2; }
-
-void fill_array(DynamicArray& tested_array, std::initializer_list<int> example_array)
-{
-    for (int value : example_array)
-    {
-        tested_array.push_back(value);
-    }
-}
 
 void display_compare_item_test_message(bool isEqual, int array_value, int expected_value)
 {
@@ -68,7 +61,7 @@ int main()
     DynamicArray test_array;
     std::string test_name = "Fill array by push back";
 
-    fill_array(test_array, {4, 5, 34, 2, 96, 0});
+    test_utils::fill_array(test_array, {4, 5, 34, 2, 96, 0});
     compare_arrays(test_array, {4, 5, 34, 2, 96, 0}, test_name);
 
     test_name = "Push front";
