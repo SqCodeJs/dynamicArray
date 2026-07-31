@@ -13,7 +13,7 @@ void DynamicArrayTest::compare_arrays(std::initializer_list<int> example_array, 
 
     if (!compare_arrays_sizes(example_array.size()))
     {
-        std::cout << "Test fail, compared arrays are not the same size!" << "\n";
+        std::cout << RED << "Test fail, compared arrays are not the same size!" << RESET << "\n";
         return;
     }
 
@@ -35,17 +35,13 @@ void DynamicArrayTest::compare_arrays(std::initializer_list<int> example_array, 
         }
     }
 
-    std::cout << test_name << ": " << (isPassed ? "passed" : "fail") << "\n";
+    std::cout << test_name << ": " << (isPassed ? GREEN : RED) << (isPassed ? "passed" : "fail") << RESET << "\n";
     std::cout << "---------------" << "\n";
     std::cout << "\n";
 }
 
 void DynamicArrayTest::display_compare_item_test_message(bool isEqual, int array_value, int expected_value)
 {
-    constexpr const char* GREEN = "\033[32m";
-    constexpr const char* RED = "\033[31m";
-    constexpr const char* RESET = "\033[0m";
-
     std::cout << (isEqual ? GREEN : RED) << (isEqual ? "  ✓ " : "  ✗ ") << array_value << (isEqual ? "  == " : "  != ")
               << expected_value << RESET << '\n';
 }

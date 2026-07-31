@@ -16,4 +16,7 @@ private:
     bool compare_arrays_sizes(int example_array_size);
 
     const DynamicArray& array_;
+    static constexpr const char* GREEN = "\033[32m";
+    static constexpr const char* RED = "\033[31m";
+    static constexpr const char* RESET = "\033[0m";
 };

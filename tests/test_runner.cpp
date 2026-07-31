@@ -20,9 +20,11 @@ namespace tests
         DynamicArrayTest check_array(test_array);
         check_array.compare_arrays({4, 5, 34, 2, 96, 0}, test_name);
 
-        test_name = "Push front: prepends element and preserves existing order";
+        test_name = "Meta-test: framework detects size mismatch (this should FAIL)";
         test_array.push_front(2);
         check_array.compare_arrays({4, 5, 34, 2, 96, 0}, test_name);
+
+        test_name = "Push front: prepends element and preserves existing order";
         check_array.compare_arrays({2, 4, 5, 34, 2, 96, 0}, test_name);
 
         test_name = "Insert: shifts middle elements and keeps order";
