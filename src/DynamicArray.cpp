@@ -140,7 +140,7 @@ void DynamicArray::insert(int index, int value)
     size_++;
 }
 
-DynamicArray DynamicArray::map(int (*function)(const int&)) const
+DynamicArray DynamicArray::map(int (*function)(int)) const
 {
     DynamicArray mappedArray;
 
