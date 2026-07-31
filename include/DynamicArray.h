@@ -20,7 +20,6 @@ public:
     void push_front(int value);
     void pop_front();
     void insert(int index, int value);
-    DynamicArray map(int (*function)(int)) const;
     int size() const;
 
     int& operator[](int i);
@@ -28,4 +27,28 @@ public:
 
     DynamicArray& operator=(const DynamicArray& other);
     DynamicArray& operator=(DynamicArray&& other);
+
+    template <typename Func>
+    DynamicArray map(Func function) const
+    {
+        DynamicArray mappedArray;
+
+        if (size_ == 0)
+        {
+            return mappedArray;
+        }
+
+        int* new_data = new int[size_];
+
+        for (int i = 0; i < size_; i++)
+        {
+            new_data[i] = function(data_[i]);
+        }
+
+        mappedArray.capacity_ = size_;
+        mappedArray.size_ = size_;
+        mappedArray.data_ = new_data;
+
+        return mappedArray;
+    }
 };

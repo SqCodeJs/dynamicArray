@@ -39,6 +39,18 @@ namespace tests
         test_mapped.pop_back();
         check_array_mapped.compare_arrays({4, 8, 20, 10, 68, 4, 192}, test_name);
 
+        // --- map with lambdas ---
+        DynamicArray tripled = test_array.map([](int x) { return x * 3; });
+        DynamicArrayTest check_tripled(tripled);
+        test_name = "Map: applies a no-capture lambda to every value";
+        check_tripled.compare_arrays({6, 12, 30, 15, 102, 6, 288, 0}, test_name);
+
+        int factor = 10;
+        DynamicArray scaled = test_array.map([factor](int x) { return x * factor; });
+        DynamicArrayTest check_scaled(scaled);
+        test_name = "Map: applies a capturing lambda to every value";
+        check_scaled.compare_arrays({20, 40, 100, 50, 340, 20, 960, 0}, test_name);
+
         // --- copy constructor: creates an independent deep copy ---
         DynamicArray copy_source;
         test_utils::fill_array(copy_source, {10, 20});
