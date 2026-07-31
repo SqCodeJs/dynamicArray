@@ -11,4 +11,6 @@ namespace test_utils
     }
 
     int double_element(int x) { return x * 2; }
+
+    int sum_fn(int acc, int x) { return acc + x; };
 }

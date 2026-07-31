@@ -13,3 +13,5 @@ ColumnLimit: 120
 
 NamespaceIndentation: All
 FixNamespaceComments: false
+
+AlwaysBreakTemplateDeclarations: Yes

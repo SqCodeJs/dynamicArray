@@ -51,4 +51,56 @@ public:
 
         return mappedArray;
     }
+
+    template <typename Func>
+    void forEach(Func function) const
+    {
+
+        for (int i = 0; i < size_; i++)
+        {
+            function(data_[i]);
+        }
+    }
+
+    template <typename Func>
+    DynamicArray filter(Func function) const
+    {
+        DynamicArray filteredArray;
+
+        if (size_ == 0)
+        {
+            return filteredArray;
+        }
+
+        int* new_data = new int[size_];
+        int count = 0;
+
+        for (int i = 0; i < size_; i++)
+        {
+            if (function(data_[i]))
+            {
+                new_data[count] = data_[i];
+                count++;
+            }
+        }
+
+        filteredArray.data_ = new_data;
+        filteredArray.size_ = count;
+        filteredArray.capacity_ = size_;
+
+        return filteredArray;
+    }
+
+    template <typename F, typename T>
+    T reduce(F function, T init) const
+    {
+        T accumulator = init;
+
+        for (int i = 0; i < size_; i++)
+        {
+            accumulator = function(accumulator, data_[i]);
+        }
+
+        return accumulator;
+    }
 };

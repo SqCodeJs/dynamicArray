@@ -5,6 +5,7 @@
 #include "test_utils.h"
 
 #include <initializer_list>
+#include <iostream>
 #include <string>
 #include <utility>
 
@@ -52,6 +53,147 @@ namespace tests
         DynamicArrayTest check_scaled(scaled);
         test_name = "Map: applies a capturing lambda to every value";
         check_scaled.compare_arrays({20, 40, 100, 50, 340, 20, 960, 0}, test_name);
+
+        // --- filter with lambdas ---
+        DynamicArray filter_source;
+        test_utils::fill_array(filter_source, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10});
+
+        // pass: keep values greater than 5
+        DynamicArray greater_than_five = filter_source.filter([](int x) { return x > 5; });
+        DynamicArrayTest check_greater_than_five(greater_than_five);
+        test_name = "Filter: keeps values matching a no-capture predicate";
+        check_greater_than_five.compare_arrays({6, 7, 8, 9, 10}, test_name);
+
+        // pass: predicate with capture
+        int threshold = 3;
+        DynamicArray above_threshold = filter_source.filter([threshold](int x) { return x > threshold; });
+        DynamicArrayTest check_above_threshold(above_threshold);
+        test_name = "Filter: keeps values matching a capturing predicate";
+        check_above_threshold.compare_arrays({4, 5, 6, 7, 8, 9, 10}, test_name);
+
+        // edge: all elements match
+        DynamicArray all_pass = filter_source.filter([](int x) { return x > 0; });
+        DynamicArrayTest check_all_pass(all_pass);
+        test_name = "Filter: keeps every element when predicate always matches";
+        check_all_pass.compare_arrays({1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, test_name);
+
+        // edge: no elements match
+        DynamicArray none_pass = filter_source.filter([](int x) { return x > 100; });
+        DynamicArrayTest check_none_pass(none_pass);
+        test_name = "Filter: returns empty array when predicate matches nothing";
+        check_none_pass.compare_arrays({}, test_name);
+
+        // edge: filter on empty array
+        DynamicArray empty_source;
+        DynamicArray empty_filtered = empty_source.filter([](int x) { return x > 0; });
+        DynamicArrayTest check_empty_filtered(empty_filtered);
+        test_name = "Filter: on empty array returns empty array";
+        check_empty_filtered.compare_arrays({}, test_name);
+
+        // isolation: source is unchanged after filter (metoda jest const)
+        DynamicArrayTest check_filter_source(filter_source);
+        test_name = "Filter: leaves the source array unchanged";
+        check_filter_source.compare_arrays({1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, test_name);
+
+        // filter → map chain: expressiveness check
+        DynamicArray even_doubled =
+            filter_source.filter([](int x) { return x % 2 == 0; }).map([](int x) { return x * 2; });
+        DynamicArrayTest check_even_doubled(even_doubled);
+        test_name = "Filter + map chain: composes two operations correctly";
+        check_even_doubled.compare_arrays({4, 8, 12, 16, 20}, test_name);
+
+        // === reduce ===
+
+        DynamicArray reduce_source;
+        test_utils::fill_array(reduce_source, {1, 2, 3, 4, 5});
+
+        int sum = reduce_source.reduce(test_utils::sum_fn, 0);
+        test_name = "Reduce: sums elements with a free function";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (sum == 15 ? "  ✓ " : "  ✗ ") << sum << " == 15\n";
+        std::cout << test_name << ": " << (sum == 15 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // product with a no-capture lambda
+        int product = reduce_source.reduce([](int acc, int x) { return acc * x; }, 1);
+        test_name = "Reduce: multiplies elements with a no-capture lambda";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (product == 120 ? "  ✓ " : "  ✗ ") << product << " == 120\n";
+        std::cout << test_name << ": " << (product == 120 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // capturing lambda: scaled sum
+        int scale = 10;
+        int scaled_sum = reduce_source.reduce([scale](int acc, int x) { return acc + x * scale; }, 0);
+        test_name = "Reduce: scales elements with a capturing lambda";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (scaled_sum == 150 ? "  ✓ " : "  ✗ ") << scaled_sum << " == 150\n";
+        std::cout << test_name << ": " << (scaled_sum == 150 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // T != int: concatenation to a string
+        std::string joined =
+            reduce_source.reduce([](std::string acc, int x) { return acc + std::to_string(x); }, std::string{});
+        test_name = "Reduce: accumulates into std::string (T != int)";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (joined == "12345" ? "  ✓ " : "  ✗ ") << "\"" << joined << "\" == \"12345\"\n";
+        std::cout << test_name << ": " << (joined == "12345" ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: empty array returns init
+        DynamicArray empty_reduce;
+        int result_from_empty = empty_reduce.reduce([](int acc, int x) { return acc + x; }, 42);
+        test_name = "Reduce: on empty array returns init";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (result_from_empty == 42 ? "  ✓ " : "  ✗ ") << result_from_empty << " == 42\n";
+        std::cout << test_name << ": " << (result_from_empty == 42 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // === forEach ===
+
+        // pass: accumulate a sum through a side effect
+        DynamicArray for_each_source;
+        test_utils::fill_array(for_each_source, {1, 2, 3, 4, 5});
+
+        int side_effect_sum = 0;
+        for_each_source.forEach([&side_effect_sum](int x) { side_effect_sum += x; });
+        test_name = "forEach: reaches every element (side-effect sum)";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (side_effect_sum == 15 ? "  ✓ " : "  ✗ ") << side_effect_sum << " == 15\n";
+        std::cout << test_name << ": " << (side_effect_sum == 15 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // pass: count invocations
+        int call_count = 0;
+        for_each_source.forEach([&call_count](int) { call_count++; });
+        test_name = "forEach: is invoked exactly size() times";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (call_count == 5 ? "  ✓ " : "  ✗ ") << call_count << " == 5\n";
+        std::cout << test_name << ": " << (call_count == 5 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // edge: empty array — no invocations
+        DynamicArray empty_for_each;
+        int empty_calls = 0;
+        empty_for_each.forEach([&empty_calls](int) { empty_calls++; });
+        test_name = "forEach: on empty array does not invoke the callback";
+        std::cout << "---------------\n";
+        std::cout << "Start test: " << test_name << "\n";
+        std::cout << (empty_calls == 0 ? "  ✓ " : "  ✗ ") << empty_calls << " == 0\n";
+        std::cout << test_name << ": " << (empty_calls == 0 ? "passed" : "fail") << "\n";
+        std::cout << "---------------\n\n";
+
+        // isolation: source is unchanged after forEach
+        DynamicArrayTest check_for_each_source(for_each_source);
+        test_name = "forEach: leaves the source array unchanged";
+        check_for_each_source.compare_arrays({1, 2, 3, 4, 5}, test_name);
 
         // --- copy constructor: creates an independent deep copy ---
         DynamicArray copy_source;
