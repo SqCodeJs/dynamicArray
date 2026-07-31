@@ -2,21 +2,14 @@
 
 DynamicArray::DynamicArray() : data_(nullptr), size_(0), capacity_(0) {}
 
-DynamicArray::DynamicArray(const DynamicArray& other) : data_(nullptr), size_(other.size_), capacity_(other.size_)
+DynamicArray::DynamicArray(const DynamicArray& other) : data_(nullptr), size_(other.size_), capacity_(other.capacity_)
 {
     if (size_ == 0)
     {
         return;
     }
 
-    int* new_data = new int[capacity_];
-
-    for (int i = 0; i < size_; i++)
-    {
-        new_data[i] = other[i];
-    }
-
-    data_ = new_data;
+    data_ = copyInto(other.data_, other.size_, capacity_);
 }
 
 DynamicArray::DynamicArray(DynamicArray&& other) : data_(other.data_), size_(other.size_), capacity_(other.size_)
@@ -33,13 +26,7 @@ void DynamicArray::push_back(int value)
     if (size_ == capacity_)
     {
         capacity_ = (capacity_ == 0) ? 1 : capacity_ * 2;
-        int* new_data = new int[capacity_];
-
-        for (int i = 0; i < size_; i++)
-        {
-            new_data[i] = data_[i];
-        }
-
+        int* new_data = copyInto(data_, size_, capacity_);
         delete[] data_;
         data_ = new_data;
     }
@@ -64,13 +51,8 @@ void DynamicArray::push_front(int value)
     {
         capacity_ = (capacity_ == 0) ? 1 : capacity_ * 2;
 
-        int* new_data = new int[capacity_];
+        int* new_data = copyInto(data_, size_, capacity_, 1);
         new_data[0] = value;
-
-        for (int i = 0; i < size_; i++)
-        {
-            new_data[i + 1] = data_[i];
-        }
 
         delete[] data_;
         data_ = new_data;
@@ -187,12 +169,7 @@ DynamicArray& DynamicArray::operator=(const DynamicArray& other)
 
     if (other.size_ > 0)
     {
-        int* new_data = new int[other.capacity_];
-
-        for (int i = 0; i < other.size_; i++)
-        {
-            new_data[i] = other[i];
-        }
+        int* new_data = copyInto(other.data_, other.size_, other.capacity_);
 
         delete[] data_;
 
@@ -230,4 +207,16 @@ DynamicArray& DynamicArray::operator=(DynamicArray&& other)
     other.capacity_ = 0;
 
     return *this;
+}
+
+int* DynamicArray::copyInto(const int* source, int count, int new_capacity, int destination_offset) const
+{
+    int* new_data = new int[new_capacity];
+
+    for (int i = 0; i < count; i++)
+    {
+        new_data[i + destination_offset] = source[i];
+    }
+
+    return new_data;
 }

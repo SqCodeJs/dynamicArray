@@ -6,6 +6,7 @@ private:
     int* data_;
     int size_;
     int capacity_;
+    int* copyInto(const int* source, int count, int new_capacity, int destination_offset = 0) const;
 
 public:
     DynamicArray();
