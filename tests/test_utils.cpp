@@ -9,4 +9,6 @@ namespace test_utils
             tested_array.push_back(value);
         }
     }
+
+    int double_element(int x) { return x * 2; }
 }
