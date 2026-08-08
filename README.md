@@ -1,53 +1,45 @@
 # DynamicArray
 
-A custom dynamic array implementation in C++ (a simplified `std::vector<int>`
-equivalent), built as a learning project focused on manual memory management,
-copy semantics, and the Rule of Five.
+Custom dynamic array in C++ (simplified `std::vector<int>`), built as a learning
+project — manual memory management, Rule of Five, functional API.
 
 ## Features
 
-- Automatic resizing with capacity doubling (amortized O(1) `push_back`)
-- `push_back`, `push_front`, `pop_front`, `set`, `getSize`, `operator[]`
-- Copy constructor and copy assignment operator with:
-  - self-assignment protection
-  - strong exception guarantee (allocate first, free after)
-  - full state reset when assigning an empty array
+- Elements: `push_back`, `push_front`, `pop_back`, `pop_front`, `insert`, `operator[]` (read/write), `size`
+- Rule of Five: destructor, copy ctor, copy assignment, move ctor, move assignment — with self-assignment and self-move safety
+- Functional (template callbacks): `map`, `filter`, `reduce` (`T` accumulator), `forEach`
+- Search: `findIndex(predicate)`, `indexOf(value)` — return `-1` if not found
+- Chainable: `arr.filter(...).map(...)`
 
-## Build and run
-
-Using CMake (recommended — picks up new files in `src/` automatically):
+## Build
 
 ```bash
-cmake -S . -B build
-cmake --build build
-./build/main
-```
-
-Or directly with g++:
-
-```bash
-g++ -std=c++20 -Wall -Wextra -g -Iinclude src/*.cpp -o main
+mkdir -p build && cd build && cmake .. && make
 ./main
-```
-
-## Memory leak check
-
-```bash
 valgrind --leak-check=full ./main
 ```
 
-Expected result: all heap blocks freed, 0 errors.
+## Tests
 
-## Testing approach
-
-The `main` function exercises every code path, including edge cases:
-self-assignment, copying from an empty array, and assigning an empty
-array to a non-empty one. Note: a clean Valgrind report only proves the
-exercised paths are leak-free — untested code paths can still hide bugs.
+In-tree framework (`DynamicArrayTest`) with colored output. Covers Rule of Five,
+functional API with three callback flavors (function, no-capture lambda, capturing
+lambda), edge cases, and `filter().map()` chaining.
 
 ## Roadmap
 
-- [ ] `map` / `filter` / `reduce`
-- [ ] Consistent capacity strategy
-- [ ] Header/tests file separation, test namespace
-- [ ] Template version: `DynamicArray<T>`
+### Done
+- [x] Full element API + Rule of Five
+- [x] `map` / `filter` / `reduce` / `forEach` as templates
+- [x] `findIndex` / `indexOf`
+- [x] Split into `.h` / `.cpp`, shared realloc helper
+
+### Next
+- [ ] `DynamicArray<T>` — templatization
+
+### Ideas for later
+- Iteration: `begin()` / `end()` + iterators
+- API: `erase`, `clear`, `contains`, `front`/`back`, `empty`, `operator==`
+- Capacity: `reserve`, `shrink_to_fit`
+- Algorithms: `sort`, `reverse`
+- Errors: `at()` with `std::out_of_range`, exceptions instead of silent `return`
+- Robustness: `-Werror`, generic test helper
